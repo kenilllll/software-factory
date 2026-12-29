@@ -6,6 +6,15 @@ import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import { traps } from '#packages/test-kit/traps.ts';
 import { copyPackages } from '#services/repo-prep/install/copy-packages.ts';
 
+/** The full check refuses copied code. A new test must hear that while its writer can still change it.
+ * A hidden test always has `hidden` in its name and never enters the repo, so it may repeat set-up. */
+const LINT_AND_COPIES = `pnpm exec biome lint --error-on-warnings "$@" || exit 1
+case "$*" in *hidden*) exit 0 ;; esac
+found=$(pnpm --silent copies) && exit 0
+echo "$found" | grep -A 2 'Clone found'
+echo 'These lines are copied from another file. Write the set-up in another, shorter way.'
+exit 1`;
+
 export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
   return {
     name: 'factory',
@@ -13,7 +22,7 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
     parentBranch: 'main',
     setup: copyBothPackages(sourceDir),
     tidy: ['pnpm', '--silent', 'format'],
-    lintFiles: ['pnpm', 'exec', 'biome', 'lint', '--error-on-warnings'],
+    lintFiles: ['sh', '-c', LINT_AND_COPIES, 'lint'],
     typeCheck: ['pnpm', '--silent', 'types'],
     testFiles: ['node', '--test', '--test-reporter=tap'],
     passedLine: 'ok \\d+ - {name}',
