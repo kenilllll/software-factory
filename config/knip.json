@@ -10,10 +10,11 @@
       "project": [
         "apps/server/**/*.ts",
         "{connectors,contracts,evals,features,packages,services,steps,tools}/**/*.ts"
-      ]
+      ],
+      "ignoreDependencies": ["lefthook"]
     },
     "apps/web": {
-      "entry": ["app/**/{page,layout}.tsx", "next.config.ts", "**/*.test.ts"],
+      "entry": ["app/**/{page,layout}.tsx", "**/*.test.ts"],
       "project": ["**/*.{ts,tsx}", "!next-env.d.ts"],
       "paths": {
         "@/*": ["./*"],

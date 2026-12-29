@@ -5,6 +5,7 @@
   "reporters": ["console"],
   "format": ["typescript", "javascript", "css", "python"],
   "ignore": [
+    "**/.next/**",
     "**/node_modules/**",
     "**/.factory/**",
     "**/.venv-antigravity/**",

@@ -1,5 +1,6 @@
 /** How the factory works on its own repo. */
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { RepoProfile } from '#contracts/handoff/repo.ts';
 import { traps } from '#packages/test-kit/traps.ts';
@@ -10,7 +11,7 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
     name: 'factory',
     remoteUrl: pathToFileURL(remotePath).href,
     parentBranch: 'main',
-    setup: copyPackages(sourceDir),
+    setup: copyBothPackages(sourceDir),
     tidy: ['pnpm', '--silent', 'format'],
     lintFiles: ['pnpm', 'exec', 'biome', 'lint', '--error-on-warnings'],
     typeCheck: ['pnpm', '--silent', 'types'],
@@ -30,6 +31,18 @@ export function selfRepo(sourceDir: string, remotePath: string): RepoProfile {
       'config',
     ],
   };
+}
+
+/** The web app has packages of its own. A branch from before the web app has no such folder. */
+function copyBothPackages(sourceDir: string): string[] {
+  const web = path.join(sourceDir, 'apps/web');
+  const root = inShell(copyPackages(sourceDir));
+  const own = inShell(copyPackages(web, process.platform, 'apps/web/node_modules'));
+  return ['sh', '-c', `${root} && { [ ! -d apps/web ] || ${own}; }`];
+}
+
+function inShell(command: string[]): string {
+  return command.map((word) => `'${word.replaceAll("'", `'\\''`)}'`).join(' ');
 }
 
 /** The `owner/name` of the checkout's GitHub remote, so local runs file under the same folder. */
